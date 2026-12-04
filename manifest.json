@@ -1,0 +1,19 @@
+{
+  "name": "BezerBhai — Shop Everything",
+  "short_name": "BezerBhai",
+  "description": "BezerBhai — পোশাক, ঘড়ি, ল্যাপটপ ও মোবাইলের অনলাইন মার্কেটপ্লেস।",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#102a23",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
