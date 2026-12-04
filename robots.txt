@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sknskn230-byte.github.io/BezerBhai/sitemap.xml
