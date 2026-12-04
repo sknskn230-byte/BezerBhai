@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="eXs-oMCJtaBPHRLKrgXwBZKMhRJ6ecKBQvG04aP1s08">
 <meta name="theme-color" content="#102a23">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="BezerBhai — পোশাক, ঘড়ি, ল্যাপটপ ও মোবাইলের অনলাইন মার্কেটপ্লেস।">
 <title>BezerBhai — Shop Everything</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +25,7 @@
 <header class="header"><div class="wrap headrow">
 <a class="logo" href="#"><span class="logo-mark">B</span><span><strong>BezerBhai</strong><small>SHOP EVERYTHING</small></span></a>
 <div class="search"><input id="search" placeholder="পণ্য খুঁজুন — জামা, ঘড়ি, ফোন..." aria-label="Search products"><button id="searchBtn">খুঁজুন</button></div>
-<div class="head-actions"><a class="iconbtn" href="account.html" aria-label="Account" style="display:grid;place-items:center;text-decoration:none">👤</a><button class="iconbtn" id="wishBtn" aria-label="Wishlist">♡</button><button class="iconbtn" id="cartBtn" aria-label="Cart">🛒<span class="count" id="cartCount">0</span></button></div>
+<div class="head-actions"><a class="iconbtn" href="account.html" aria-label="Account" style="display:grid;place-items:center;text-decoration:none">👤</a><button class="iconbtn" id="installBtn" aria-label="Install app" title="অ্যাপ ইনস্টল করুন" style="display:none;font-size:12px;font-weight:700">⬇ অ্যাপ</button><button class="iconbtn" id="wishBtn" aria-label="Wishlist">♡</button><button class="iconbtn" id="cartBtn" aria-label="Cart">🛒<span class="count" id="cartCount">0</span></button></div>
 </div><nav class="nav"><div class="wrap"><a href="#categories">সব ক্যাটাগরি</a><a href="#products" data-filter="fashion">ফ্যাশন</a><a href="#products" data-filter="watches">ঘড়ি</a><a href="#products" data-filter="laptops">ল্যাপটপ</a><a href="#products" data-filter="phones">মোবাইল</a><a href="#products" data-filter="shoes">জুতা</a><a href="#products" data-filter="bags">ব্যাগ</a><a href="#products" data-filter="accessories">অ্যাকসেসরিজ</a><a href="#deals">বিশেষ অফার</a></div></nav></header>
 <main>
 <section class="hero wrap"><div class="hero-panel"><div class="hero-copy"><div class="eyebrow">YOUR EVERYDAY MARKETPLACE</div><h1 class="bn">পছন্দের সবকিছু,<br>এক জায়গাতেই।</h1><p class="bn">নতুন স্টাইল, স্মার্ট গ্যাজেট আর প্রতিদিনের প্রয়োজনীয় পণ্য — BezerBhai-তে খুঁজে নিন আপনার পছন্দ।</p><a class="cta" href="#products">এখনই কেনাকাটা করুন <span>→</span></a></div><div class="hero-art"><div class="hero-products"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=85" alt="Watch"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=85" alt="Smartphone"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&q=85" alt="Laptop"></div></div></div>
@@ -82,5 +85,28 @@ document.getElementById("wishBtn").onclick=()=>{category="all";render();grid.inn
 const sbClient=window.supabase?.createClient("https://pbyhewtcashmhpqpvwsh.supabase.co","sb_publishable_cvsoKMD6p0S3s35o4GROnw_LG95vICu");
 async function loadLiveProducts(){if(!sbClient)return;const {data,error}=await sbClient.from("products").select("id,name,description,category,price_bdt,stock,image_url").eq("status","active").gt("stock",0).limit(100);if(error)return;(data||[]).forEach(p=>{if(!products.some(x=>String(x.id)===p.id)){products.push({id:p.id,cat:p.category,brand:"Verified seller",name:p.name,bn:p.name,price:p.price_bdt,old:p.price_bdt,tag:"লাইভ",rating:"",img:p.image_url||"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&q=85",desc:p.description||"বিক্রেতার পণ্যের বিবরণ",stock:p.stock})}});render()}
 render();loadLiveProducts();
+
+// PWA: website and installed app use this same storefront, catalog and cart.
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  installBtn.style.display="block";
+});
+installBtn.addEventListener("click",async()=>{
+  if(!deferredInstallPrompt){toast("ব্রাউজারের মেনু থেকে Add to Home screen নির্বাচন করুন");return;}
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  installBtn.style.display="none";
+});
+window.addEventListener("appinstalled",()=>{
+  installBtn.style.display="none";
+  toast("BezerBhai অ্যাপ ইনস্টল হয়েছে");
+});
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA offline support unavailable",err)));
+}
 </script>
 </body></html>
